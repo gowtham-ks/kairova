@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     BACKUP_DIR: str = "/data/kairova/backups/db"
     BACKUP_KEEP: int = 14
 
+    BACKUP_INTERVAL_HOURS: int = 24  # 0 turns automatic backups off
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -5,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from app.core.config import settings
 from app.database.engine import initialize_database
 from app.engines.ollama import ollama
+from app.services import scheduler
 from app.api.backups import router as backups_router
 from app.api.memories import router as memories_router
 from app.api.chat import router as chat_router
@@ -14,7 +16,12 @@ from app.api.conversations import router as conversations_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await initialize_database()
+    task = None
+    if settings.BACKUP_INTERVAL_HOURS > 0:
+        task = asyncio.create_task(scheduler.run())
     yield
+    if task:
+        task.cancel()
 
 
 app = FastAPI(

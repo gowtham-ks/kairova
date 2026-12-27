@@ -4,6 +4,7 @@ import tempfile
 
 tmp = tempfile.TemporaryDirectory()
 os.environ["DATABASE_PATH"] = f"{tmp.name}/test.db"
+os.environ["BACKUP_DIR"] = f"{tmp.name}/backups"
 
 import aiosqlite
 
