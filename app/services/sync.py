@@ -3,9 +3,12 @@ from datetime import datetime, timezone
 
 from app.core.config import settings
 from app.services import backups
+from app.storage.encrypted import EncryptedStorage
 from app.storage.gdrive import GoogleDriveStorage
 
-drive = GoogleDriveStorage(settings.GOOGLE_CONFIG_DIR)
+drive = EncryptedStorage(
+    GoogleDriveStorage(settings.GOOGLE_CONFIG_DIR),
+    f"{settings.GOOGLE_CONFIG_DIR}/backup.key")
 status = {"last_success": None, "last_error": None}
 lock = threading.Lock()
 
