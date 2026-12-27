@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.services import auth
 
-PUBLIC = {"/", "/api/health", "/api/auth/login"}
+PUBLIC = {"/", "/api/health", "/api/auth/login", "/ui"}
 bearer = HTTPBearer(auto_error=False)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 lock = threading.Lock()

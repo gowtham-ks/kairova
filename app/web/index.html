@@ -1,0 +1,153 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIROVA</title>
+<style>
+:root{color-scheme:light dark;--line:#8885}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;height:100dvh;display:flex}
+button,input,textarea{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer}
+[hidden]{display:none!important}
+#login{margin:auto;display:grid;gap:.6rem;width:min(20rem,90vw)}
+#app{display:flex;width:100%}
+aside{width:16rem;border-right:1px solid var(--line);padding:.6rem;display:flex;flex-direction:column;gap:.4rem;overflow:auto}
+main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#view{flex:1;overflow:auto;padding:1rem}
+.msg{max-width:48rem;margin:0 auto 1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
+.row{display:flex;gap:.3rem}.row>:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+form.bar{display:flex;gap:.5rem;padding:.6rem;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none}
+@media(max-width:600px){#app{flex-direction:column}aside{width:auto;max-height:30dvh;flex:none;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<form id="login" hidden>
+  <h2>KAIROVA</h2>
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button>Sign in</button><div id="error"></div>
+</form>
+<div id="app" hidden>
+  <aside><button id="new">New chat</button><button id="mem">Memory</button><div id="list"></div></aside>
+  <main><div id="view"></div>
+    <form class="bar" id="send"><textarea id="text" rows="2" placeholder="Message"></textarea><button id="go">Send</button></form>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("kairova"), cid = null, busy = false;
+
+function show(signedIn) { $("login").hidden = signedIn; $("app").hidden = !signedIn; }
+
+async function api(path, options = {}) {
+  const r = await fetch("api/" + path, {...options,
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + token}});
+  if (r.status === 401) { show(false); throw new Error("Login required"); }
+  if (!r.ok) throw new Error("Request failed: " + r.status);
+  return r;
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text || ""; e.className = cls || "";
+  return e;
+}
+
+function row(label, open, remove) {
+  const d = el("div", "", "row"), a = el("button", label), x = el("button", "✕");
+  a.type = x.type = "button"; a.title = label; x.title = "Delete";
+  a.onclick = () => { if (!busy) open(); };
+  x.onclick = async () => { if (!busy && confirm("Delete this?")) await remove(); };
+  d.append(a, x);
+  return d;
+}
+
+async function loadList() {
+  const data = await (await api("conversations?limit=50")).json();
+  $("list").replaceChildren(...data.conversations.map(c =>
+    row(c.title, () => openChat(c.id), async () => {
+      await api("conversations/" + c.id, {method: "DELETE"});
+      if (cid === c.id) newChat();
+      loadList();
+    })));
+}
+
+function newChat() { cid = null; $("send").hidden = false; $("view").replaceChildren(); }
+
+async function openChat(id) {
+  const data = await (await api("conversations/" + id)).json();
+  newChat(); cid = id;
+  $("view").append(...data.messages.map(m => el("div", m.content, "msg " + m.role)));
+  $("view").scrollTop = $("view").scrollHeight;
+}
+
+async function memoryView() {
+  const data = await (await api("memories?limit=100")).json();
+  const form = el("form", "", "row msg"), input = el("input");
+  input.placeholder = "Something KAIROVA should remember"; input.maxLength = 1000; input.required = true;
+  form.append(input, el("button", "Add"));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    await api("memories", {method: "POST", body: JSON.stringify({content: input.value})});
+    memoryView();
+  };
+  $("send").hidden = true;
+  $("view").replaceChildren(form, ...data.memories.map(m => {
+    const r = row(m.content, () => {}, async () => {
+      await api("memories/" + m.id, {method: "DELETE"}); memoryView(); });
+    r.classList.add("msg");
+    return r;
+  }));
+}
+
+$("send").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text || busy) return;
+  busy = true; $("go").disabled = true; $("text").value = "";
+  const reply = el("div", "…", "msg");
+  $("view").append(el("div", text, "msg user"), reply);
+  let answer = "";
+  try {
+    const r = await api("chat", {method: "POST", body: JSON.stringify(
+      {conversation_id: cid, messages: [{role: "user", content: text}]})});
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      const parts = (buffer + value).split("\n\n");
+      buffer = parts.pop();
+      for (const part of parts) {
+        if (!part.startsWith("data: {")) continue;
+        const d = JSON.parse(part.slice(6));
+        if (d.conversation_id) cid = d.conversation_id;
+        if (d.content) reply.textContent = answer += d.content;
+        if (d.error) reply.textContent = answer + "\n[" + d.error + "]";
+        $("view").scrollTop = $("view").scrollHeight;
+      }
+    }
+  } catch (error) { reply.textContent = answer + "\n[" + error.message + "]"; }
+  busy = false; $("go").disabled = false;
+  loadList().catch(() => {});
+};
+
+$("text").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("send").requestSubmit(); }
+};
+$("new").onclick = () => { if (!busy) newChat(); };
+$("mem").onclick = () => { if (!busy) memoryView(); };
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const r = await fetch("api/auth/login", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({password: $("password").value})});
+  if (!r.ok) { $("error").textContent = (await r.json()).detail; return; }
+  token = (await r.json()).access_token;
+  sessionStorage.setItem("kairova", token);
+  $("password").value = $("error").textContent = "";
+  show(true); loadList();
+};
+
+if (token) { show(true); loadList().catch(() => {}); } else show(false);
+</script>

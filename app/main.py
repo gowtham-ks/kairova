@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from app.core.config import settings
 from app.database.engine import initialize_database
 from app.engines.ollama import ollama
+from app.api.web import router as web_router
 from app.api.auth import require_auth, router as auth_router
 from app.api.storage import router as storage_router
 from app.services import scheduler
@@ -37,6 +38,7 @@ app = FastAPI(
 
 app.include_router(conversations_router)
 app.include_router(chat_router)
+app.include_router(web_router)
 app.include_router(auth_router)
 app.include_router(storage_router)
 app.include_router(backups_router)
