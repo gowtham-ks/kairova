@@ -18,6 +18,9 @@ class Settings(BaseSettings):
 
     MEMORY_MAX_CHARS: int = 2000
 
+    BACKUP_DIR: str = "/data/kairova/backups/db"
+    BACKUP_KEEP: int = 14
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
