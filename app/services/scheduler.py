@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from app.core.config import settings
-from app.services import backups
+from app.services import backups, sync
 
 log = logging.getLogger("uvicorn.error")
 CHECK_SECONDS = 600
@@ -26,4 +26,9 @@ async def run():
                 log.info("Automatic backup created: %s", item["name"])
         except Exception:
             log.exception("Automatic backup failed")
+        try:
+            if sync.drive.connected():
+                await asyncio.to_thread(sync.run)
+        except Exception:
+            log.exception("Drive sync failed")
         await asyncio.sleep(CHECK_SECONDS)

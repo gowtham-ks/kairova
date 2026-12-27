@@ -28,8 +28,8 @@ def verify(path):
         raise ValueError("Backup failed verification")
 
 
-def list_all() -> list[dict]:
-    items = [i for i in storage.list() if NAME.fullmatch(i["name"])]
+def list_all(source=None) -> list[dict]:
+    items = [i for i in (source or storage).list() if NAME.fullmatch(i["name"])]
     return sorted(items, key=lambda i: i["name"], reverse=True)
 
 
@@ -48,12 +48,13 @@ def create(prune: bool = True) -> dict:
     return next(i for i in list_all() if i["name"] == name)
 
 
-def restore(name: str) -> dict:
-    if name not in [i["name"] for i in list_all()]:
+def restore(name: str, source=None) -> dict:
+    source = source or storage
+    if name not in [i["name"] for i in list_all(source)]:
         raise FileNotFoundError(name)
     with tempfile.TemporaryDirectory() as tmp:
         snapshot = Path(tmp) / name
-        storage.fetch(name, snapshot)
+        source.fetch(name, snapshot)
         verify(snapshot)
         safety = create(prune=False)
         copy_database(snapshot, settings.DATABASE_PATH)

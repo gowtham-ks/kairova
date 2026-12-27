@@ -23,6 +23,8 @@ class Settings(BaseSettings):
 
     BACKUP_INTERVAL_HOURS: int = 24  # 0 turns automatic backups off
 
+    GOOGLE_CONFIG_DIR: str = "/data/kairova/config"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"
