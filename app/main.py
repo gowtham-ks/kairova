@@ -1,0 +1,64 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+
+from app.core.config import settings
+from app.database.engine import initialize_database
+from app.engines.ollama import ollama
+from app.api.chat import router as chat_router
+from app.api.conversations import router as conversations_router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await initialize_database()
+    yield
+
+
+app = FastAPI(
+    title=settings.KAIROVA_NAME,
+    version=settings.KAIROVA_VERSION,
+    description="Independent AI runtime and orchestration platform",
+    lifespan=lifespan
+)
+
+
+app.include_router(conversations_router)
+app.include_router(chat_router)
+
+
+
+
+@app.get("/")
+async def root():
+    return {
+        "name": settings.KAIROVA_NAME,
+        "version": settings.KAIROVA_VERSION,
+        "status": "online"
+    }
+
+
+@app.get("/api/health")
+async def health():
+    try:
+        models = await ollama.models()
+        return {
+            "status": "healthy",
+            "ollama": "connected",
+            "available_models": len(models),
+            "database": "initialized"
+        }
+    except Exception as error:
+        return {
+            "status": "degraded",
+            "ollama": "disconnected",
+            "error": str(error)
+        }
+
+
+@app.get("/api/models")
+async def get_models():
+    try:
+        return {"models": await ollama.models()}
+    except Exception as error:
+        raise HTTPException(status_code=503, detail=str(error))

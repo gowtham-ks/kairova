@@ -1,0 +1,25 @@
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    KAIROVA_NAME: str = "KAIROVA"
+    KAIROVA_VERSION: str = "0.1.0"
+    KAIROVA_ENV: str = "development"
+
+    HOST: str = "127.0.0.1"
+    PORT: int = 8000
+
+    OLLAMA_BASE_URL: str = "http://172.17.0.1:11434"
+    OLLAMA_DEFAULT_MODEL: str = "qwen3.5:4b"
+
+    DATABASE_PATH: str = "/data/kairova/storage/kairova.db"
+
+    CONTEXT_MAX_CHARS: int = 8000
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore"
+    )
+
+
+settings = Settings()

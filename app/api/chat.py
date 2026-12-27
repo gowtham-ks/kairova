@@ -1,0 +1,82 @@
+import json
+import logging
+import sqlite3
+from typing import Literal
+
+import anyio
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from app.core.config import settings
+from app.engines.ollama import ollama
+from app.services import conversations as service
+
+router = APIRouter(tags=["chat"])
+log = logging.getLogger("uvicorn.error")
+
+
+class Message(BaseModel):
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(min_length=1)
+
+
+class ChatRequest(BaseModel):
+    conversation_id: int | None = None
+    model: str | None = None
+    messages: list[Message] = Field(min_length=1)
+
+
+def sse(data: dict) -> str:
+    return f"data: {json.dumps(data)}\n\n"
+
+
+@router.post("/api/chat")
+async def chat(request: ChatRequest):
+    if request.messages[-1].role != "user":
+        raise HTTPException(422, "The last message must be from the user")
+
+    new = [m.model_dump() for m in request.messages]
+    cid = request.conversation_id
+    if cid is None:
+        first = next(m["content"] for m in new if m["role"] == "user")
+        cid = (await service.create(service.make_title(first)))["id"]
+    else:
+        if not await service.get(cid):
+            raise HTTPException(404, "Conversation not found")
+        new = new[-1:]  # earlier turns are already stored
+
+    await service.add_messages(cid, new)
+    context = service.trim_context(await service.messages(cid), settings.CONTEXT_MAX_CHARS)
+    model = request.model or settings.OLLAMA_DEFAULT_MODEL
+
+    async def generate():
+        reply = []
+        try:
+            yield sse({"conversation_id": cid})
+            async for line in ollama.chat(model, context):
+                data = json.loads(line)
+                if "error" in data:
+                    raise RuntimeError(data["error"])
+                text = data.get("message", {}).get("content", "")
+                if text:
+                    reply.append(text)
+                    yield sse({"content": text})
+                if data.get("done"):
+                    yield sse({"done": True, "model": data.get("model"),
+                               "eval_count": data.get("eval_count")})
+            yield "data: [DONE]\n\n"
+        except Exception:
+            log.exception("Chat generation failed")
+            yield sse({"error": "Generation failed"})
+        finally:
+            # Save whatever arrived, even if the client disconnected
+            if reply:
+                with anyio.CancelScope(shield=True):
+                    try:
+                        await service.add_messages(
+                            cid, [{"role": "assistant", "content": "".join(reply)}])
+                    except sqlite3.IntegrityError:
+                        pass  # conversation was deleted mid-reply
+
+    return StreamingResponse(generate(), media_type="text/event-stream")
