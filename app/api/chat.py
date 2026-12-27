@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from app.engines.ollama import ollama
-from app.services import conversations as service
+from app.services import conversations as service, memories
 
 router = APIRouter(tags=["chat"])
 log = logging.getLogger("uvicorn.error")
@@ -47,7 +47,11 @@ async def chat(request: ChatRequest):
         new = new[-1:]  # earlier turns are already stored
 
     await service.add_messages(cid, new)
-    context = service.trim_context(await service.messages(cid), settings.CONTEXT_MAX_CHARS)
+    recalled = memories.prompt(
+        await memories.relevant(new[-1]["content"], settings.MEMORY_MAX_CHARS))
+    context = service.trim_context(
+        await service.messages(cid), settings.CONTEXT_MAX_CHARS - len(recalled))
+    context = memories.inject(context, recalled)
     model = request.model or settings.OLLAMA_DEFAULT_MODEL
 
     async def generate():

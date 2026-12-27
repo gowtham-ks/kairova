@@ -1,3 +1,5 @@
+import re
+
 from app.database.engine import connect
 
 EDITABLE = ("content", "category", "expires_at")
@@ -59,3 +61,40 @@ async def delete(memory_id: int) -> bool:
         cursor = await db.execute("DELETE FROM memories WHERE id = ?", (memory_id,))
         await db.commit()
         return cursor.rowcount > 0
+
+
+def words(text: str) -> set[str]:
+    return set(re.findall(r"\w{3,}", text.lower()))
+
+
+async def relevant(message: str, max_chars: int) -> list[str]:
+    async with connect() as db:
+        async with db.execute(
+            "SELECT content FROM memories WHERE expires_at IS NULL"
+            " OR expires_at > CURRENT_TIMESTAMP ORDER BY updated_at DESC, id DESC"
+        ) as cursor:
+            items = [row["content"] for row in await cursor.fetchall()]
+    wanted = words(message)
+    items.sort(key=lambda item: -len(wanted & words(item)))
+    picked, used = [], 0
+    for item in items:
+        if used + len(item) <= max_chars:
+            picked.append(item)
+            used += len(item)
+    return picked
+
+
+def prompt(items: list[str]) -> str:
+    if not items:
+        return ""
+    return ("Facts the user saved about themselves. Use them only when relevant:\n"
+            + "\n".join(f"- {item}" for item in items))
+
+
+def inject(context: list[dict], block: str) -> list[dict]:
+    if not block:
+        return context
+    if context and context[0]["role"] == "system":
+        first = {"role": "system", "content": f"{context[0]['content']}\n\n{block}"}
+        return [first, *context[1:]]
+    return [{"role": "system", "content": block}, *context]
