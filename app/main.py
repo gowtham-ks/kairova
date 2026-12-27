@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from app.core.config import settings
 from app.database.engine import initialize_database
 from app.engines.ollama import ollama
+from app.api.memories import router as memories_router
 from app.api.chat import router as chat_router
 from app.api.conversations import router as conversations_router
 
@@ -25,6 +26,7 @@ app = FastAPI(
 
 app.include_router(conversations_router)
 app.include_router(chat_router)
+app.include_router(memories_router)
 
 
 
