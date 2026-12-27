@@ -25,6 +25,10 @@ class Settings(BaseSettings):
 
     GOOGLE_CONFIG_DIR: str = "/data/kairova/config"
 
+    AUTH_ENABLED: bool = True
+    AUTH_FILE: str = "/data/kairova/config/auth.json"
+    SESSION_HOURS: int = 24
+
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

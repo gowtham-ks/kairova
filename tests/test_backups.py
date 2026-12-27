@@ -3,6 +3,7 @@ import tempfile
 
 tmp = tempfile.TemporaryDirectory()
 os.environ["DATABASE_PATH"] = f"{tmp.name}/test.db"
+os.environ["AUTH_ENABLED"] = "false"
 os.environ["BACKUP_DIR"] = f"{tmp.name}/backups"
 os.environ["GOOGLE_CONFIG_DIR"] = f"{tmp.name}/google"
 os.environ["BACKUP_KEEP"] = "3"

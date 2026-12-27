@@ -1,11 +1,12 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 
 from app.core.config import settings
 from app.database.engine import initialize_database
 from app.engines.ollama import ollama
+from app.api.auth import require_auth, router as auth_router
 from app.api.storage import router as storage_router
 from app.services import scheduler
 from app.api.backups import router as backups_router
@@ -29,12 +30,14 @@ app = FastAPI(
     title=settings.KAIROVA_NAME,
     version=settings.KAIROVA_VERSION,
     description="Independent AI runtime and orchestration platform",
-    lifespan=lifespan
+    lifespan=lifespan,
+    dependencies=[Depends(require_auth)]
 )
 
 
 app.include_router(conversations_router)
 app.include_router(chat_router)
+app.include_router(auth_router)
 app.include_router(storage_router)
 app.include_router(backups_router)
 app.include_router(memories_router)
