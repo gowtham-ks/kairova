@@ -14,7 +14,7 @@ A self-hosted AI platform that runs on your own machine and remembers what you t
 ## Install
 Needs Linux, Python 3 (tested on 3.13) and [Ollama](https://ollama.com).
 
-    git clone <repository-url> kairova && cd kairova
+    git clone https://github.com/gowtham-ks/kairova.git kairova && cd kairova
     ollama pull qwen3.5:4b
     ./install.sh
 
