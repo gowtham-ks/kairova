@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import sqlite3
 from typing import Literal
 
@@ -14,6 +15,9 @@ from app.services import conversations as service, memories
 
 router = APIRouter(tags=["chat"])
 log = logging.getLogger("uvicorn.error")
+
+
+REMEMBER = re.compile(r"^\s*(?:please\s+)?remember(?:\s+that\s+|\s*:\s*)(.+)", re.I | re.S)
 
 
 class Message(BaseModel):
@@ -47,6 +51,11 @@ async def chat(request: ChatRequest):
         new = new[-1:]  # earlier turns are already stored
 
     await service.add_messages(cid, new)
+    wanted = REMEMBER.match(new[-1]["content"])
+    if wanted:
+        fact = wanted.group(1).strip()[:1000]
+        if fact and fact not in await memories.relevant(fact, 10**9):
+            await memories.create(fact, "general", None, cid)
     recalled = memories.prompt(
         await memories.relevant(new[-1]["content"], settings.MEMORY_MAX_CHARS))
     context = service.trim_context(
