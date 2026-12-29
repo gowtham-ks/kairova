@@ -3,55 +3,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KAIROVA</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#141418;--muted:#6b6b76;--card:#fff;--side:#f8f4ef;--line:#e4e1ea;--teal:#144e4c;--lav:#ece9fe;--grad:linear-gradient(100deg,#e2d3fc,#cfdcfd)}
-@media(prefers-color-scheme:dark){:root{--bg:#111114;--ink:#f1f0f5;--muted:#a5a3b0;--card:#1a1a20;--side:#17161b;--line:#2e2d37;--teal:#2c7a74;--lav:#1f1c33}}
+:root{color-scheme:light;--bg:#f4faf9;--side:#e7f3f1;--card:#fff;--ink:#10201f;--muted:#5d7371;--line:#cfe2df;--accent:#0f766e;--on:#fff;--hot:#ff7a59}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1716;--side:#0a1110;--card:#182321;--ink:#e6f2f0;--muted:#8fa8a5;--line:#273835;--accent:#2dd4bf;--on:#04201d}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
-button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;padding:.6rem .9rem;background:var(--card)}
-button{cursor:pointer;transition:transform .15s,box-shadow .15s}
-button:hover{transform:translateY(-1px);box-shadow:0 4px 14px #7a6bd633}
-:focus-visible{outline:2px solid #8b7cf0;outline-offset:2px}
-#new,#go,#login>button{background:var(--teal);color:#fff;border:0;border-radius:99px;font-weight:600}
-.badge{display:inline-block;justify-self:start;background:var(--grad);color:#1d1b33;border-radius:10px;padding:.2rem .8rem;font:700 .75rem ui-monospace,monospace;letter-spacing:.08em}
-#login{margin:auto;padding:1.5rem;width:min(70rem,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1.2fr 1fr;gap:1rem 4rem;align-content:center}
-#login>*{grid-column:1}#login h1{font-size:clamp(2.4rem,6vw,4.5rem)}#login ul{margin:0;padding-left:1.2rem}
-#login .demo{grid-column:2;grid-row:1/span 7;align-self:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.3rem;box-shadow:0 0 0 2.5rem var(--lav)}
-.demo p{margin:.7rem 0;padding:.6rem .9rem;border-radius:12px}.demo p:nth-of-type(odd){background:var(--side)}
-#app{display:flex;width:100%}
-aside{width:17rem;background:var(--side);border-right:1px solid var(--line);padding:1rem .8rem;display:flex;flex-direction:column;gap:.5rem;overflow:auto}
-aside h2{font-size:1.7rem;padding:0 .3rem .5rem}
-#list .row button{background:transparent;border-color:transparent;font-size:.9rem}#list .row button:hover{background:var(--lav)}
-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(circle at 50% 42%,var(--lav) 0 17rem,transparent 17.1rem),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--lav) 45%,transparent) 0 24rem,transparent 24.1rem)}
-#view{flex:1;overflow:auto;padding:1.5rem 1rem}
-.msg,.hello{max-width:44rem;margin:0 auto 1.2rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg:not(.row){background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.8rem 1.1rem}
-.msg.user{background:var(--grad);color:#1d1b33;border:0}
-.hello{white-space:normal;text-align:center;margin-top:9dvh}.hello h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:.8rem 0}
-.hello ul{list-style:none;padding:0;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}.chips button{background:var(--grad);color:#1d1b33;border:0}
-.row{display:flex;gap:.3rem}.row>:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-pre{background:#1b1b2b;color:#ececf8;border-radius:12px;padding:.9rem;overflow:auto;white-space:pre}
-pre button{display:block;margin-left:auto;font-size:.8rem;padding:.1rem .6rem;color:#111;background:#ececf8}
-form.bar{display:flex;gap:.5rem;align-items:center;width:min(46rem,100% - 2rem);margin:0 auto;padding:.5rem;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 30px #7a6bd626}
-textarea{flex:1;min-width:0;resize:none;border:0}
-.note{text-align:center;color:var(--muted);font-size:.75rem;margin:.4rem}
-@media(max-width:700px){#login{grid-template-columns:1fr}#login .demo{display:none}#app{flex-direction:column}aside{width:auto;flex:none;max-height:28dvh}}
+body{margin:0;height:100vh;height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem}
+button{cursor:pointer}button:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+h1{font:400 clamp(1.8rem,4.5vw,2.6rem)/1.2 Georgia,serif;margin:0 0 1.2rem}
+.primary,.primary:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#login{margin:auto;display:grid;gap:.7rem;width:min(20rem,90vw);text-align:center}
+#app{display:flex;width:100%;min-width:0}
+aside{width:16rem;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:.35rem;padding:.8rem;overflow:auto}
+aside b{font:1.4rem Georgia,serif;color:var(--accent);padding:0 .3rem .5rem}
+aside>button{text-align:left;border-color:transparent}#new{border-color:var(--line)}
+.row{display:flex;gap:.2rem}.row button{border-color:transparent}.row>:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{flex:1}
+main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;color:var(--muted)}
+#view{flex:1;overflow:auto;padding:1rem}
+.col{max-width:46rem;margin:0 auto 1.3rem}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.user{width:fit-content;margin-right:max(0px,calc(50% - 23rem));background:var(--side);border:1px solid var(--line);border-radius:18px;padding:.6rem 1rem;max-width:min(36rem,90%)}
+.hello{text-align:center;margin-top:14vh}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+pre{background:#0a1110;color:#d7f5f0;border-radius:12px;padding:.8rem;overflow:auto;white-space:pre}
+pre button{display:block;margin-left:auto;font-size:.75rem}
+.box{width:min(46rem,100% - 1.5rem);margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:.6rem;display:flex;gap:.5rem;align-items:end;box-shadow:0 6px 24px #0f766e1f}
+.box:focus-within{border-color:var(--accent)}
+.box textarea{flex:1;min-width:0;border:0;resize:none;outline:0}
+small{text-align:center;color:var(--muted);padding:.4rem}
+.setting{display:grid;gap:.3rem}.setting select{background:var(--card)}
+#menu{visibility:hidden}
+@media(max-width:700px){aside{position:fixed;inset:0 auto 0 0;z-index:2;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}#menu{visibility:visible}}
 </style>
+
 <form id="login" hidden>
-  <h2>KAIROVA</h2>
+  <h1>KAIROVA</h1>
   <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-  <button>Sign in</button><div id="error"></div>
+  <button class="primary">Sign in</button><div id="error" role="alert"></div>
 </form>
+
 <div id="app" hidden>
-  <aside><button id="new">New chat</button><button id="mem">Memory</button><div id="list"></div></aside>
-  <main><div id="view"></div>
-    <form class="bar" id="send"><textarea id="text" rows="2" placeholder="Message"></textarea><button id="go">Send</button></form>
+  <aside id="side">
+    <b>◈ Kairova</b>
+    <button id="new">＋ New chat</button>
+    <button id="mem">◎ Memory</button>
+    <div id="list"></div>
+    <button id="settings">⚙ Settings</button>
+    <button id="theme"></button>
+  </aside>
+  <main>
+    <header><button id="menu" aria-label="Open menu">☰</button><span id="status">Private · self-hosted</span></header>
+    <div id="view"></div>
+    <div class="box" id="composer">
+      <textarea id="text" rows="2" placeholder="How can I help you today?"></textarea>
+      <button class="primary" id="go" aria-label="Send">↑</button>
+    </div>
+    <small>AI can make mistakes. Check important information.</small>
   </main>
 </div>
+
 <script>
 const $ = id => document.getElementById(id);
-let token = sessionStorage.getItem("kairova"), cid = null, busy = false;
+let token = null, cid = null, busy = false;
+const store = {
+  get(s, k) { try { return window[s].getItem(k); } catch { return null; } },
+  set(s, k, v) { try { window[s].setItem(k, v); } catch {} }
+};
+let prefs = {effort: "medium", temperature: null, use_memory: true, instructions: "", model: null};
+try { Object.assign(prefs, JSON.parse(store.get("localStorage", "kv-prefs")) || {}); } catch {}
+
+function theme(name) {
+  document.documentElement.dataset.theme = name;
+  $("theme").textContent = name === "dark" ? "☀ Light mode" : "☾ Dark mode";
+}
+theme(store.get("localStorage", "kv-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("theme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  theme(next); store.set("localStorage", "kv-theme", next);
+};
 
 function show(signedIn) { $("login").hidden = signedIn; $("app").hidden = !signedIn; }
 
@@ -71,11 +102,32 @@ function el(tag, text, cls) {
 
 function row(label, open, remove) {
   const d = el("div", "", "row"), a = el("button", label), x = el("button", "✕");
-  a.type = x.type = "button"; a.title = label; x.title = "Delete";
+  a.title = label; x.title = "Delete";
   a.onclick = () => { if (!busy) open(); };
-  x.onclick = async () => { if (!busy && confirm("Delete this?")) await remove(); };
+  x.onclick = async () => {
+    if (busy) return;
+    if (x.textContent !== "Sure?") { x.textContent = "Sure?"; setTimeout(() => x.textContent = "✕", 2500); return; }
+    await remove();
+  };
   d.append(a, x);
   return d;
+}
+
+function render(node, text) {
+  node.replaceChildren(...text.split("```").flatMap((part, i) => {
+    if (i % 2 === 0) return part.split(/\*\*(.+?)\*\*/g).map((t, j) => j % 2 ? el("strong", t) : document.createTextNode(t));
+    const code = part.replace(/^[\w+-]*\n/, ""), pre = el("pre"), copy = el("button", "Copy");
+    copy.onclick = () => navigator.clipboard.writeText(code).then(() => copy.textContent = "Copied", () => copy.textContent = "Select to copy");
+    pre.append(copy, el("code", code));
+    return [pre];
+  }));
+}
+
+function message(role, text) {
+  const node = el("div", "", "col msg " + role);
+  role === "user" ? node.textContent = text : render(node, text);
+  $("view").append(node);
+  return node;
 }
 
 async function loadList() {
@@ -88,45 +140,82 @@ async function loadList() {
     })));
 }
 
-function newChat() { cid = null; $("send").hidden = false; $("view").replaceChildren(); }
+function newChat() {
+  cid = null; $("composer").hidden = false; $("side").classList.remove("open");
+  const hour = new Date().getHours();
+  const hello = el("div", "", "col hello"), chips = el("div", "", "chips");
+  hello.append(el("h1", "◈ Good " + (hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening")), chips);
+  for (const t of ["Suggest a project", "Explain a concept", "Plan my week", "Review my code"]) {
+    const b = el("button", t);
+    b.onclick = () => { $("text").value = t + ": "; $("text").focus(); };
+    chips.append(b);
+  }
+  $("view").replaceChildren(hello);
+}
 
 async function openChat(id) {
   const data = await (await api("conversations/" + id)).json();
-  newChat(); cid = id;
-  $("view").append(...data.messages.map(m => el("div", m.content, "msg " + m.role)));
+  newChat(); cid = id; $("view").replaceChildren();
+  data.messages.forEach(m => message(m.role, m.content));
   $("view").scrollTop = $("view").scrollHeight;
 }
 
 async function memoryView() {
   const data = await (await api("memories?limit=100")).json();
-  const form = el("form", "", "row msg"), input = el("input");
-  input.placeholder = "Something KAIROVA should remember"; input.maxLength = 1000; input.required = true;
-  form.append(input, el("button", "Add"));
-  form.onsubmit = async e => {
-    e.preventDefault();
+  const add = el("div", "", "col row"), input = el("input"), button = el("button", "Add", "primary");
+  input.placeholder = "Something to remember"; input.maxLength = 1000; input.style.flex = 1;
+  button.onclick = async () => {
+    if (!input.value.trim()) return;
     await api("memories", {method: "POST", body: JSON.stringify({content: input.value})});
     memoryView();
   };
-  $("send").hidden = true;
-  $("view").replaceChildren(form, ...data.memories.map(m => {
-    const r = row(m.content, () => {}, async () => {
-      await api("memories/" + m.id, {method: "DELETE"}); memoryView(); });
-    r.classList.add("msg");
+  input.onkeydown = e => { if (e.key === "Enter") button.onclick(); };
+  add.append(input, button);
+  $("composer").hidden = true; $("side").classList.remove("open");
+  $("view").replaceChildren(el("h1", "Memory", "col"), add, ...data.memories.map(m => {
+    const r = row(m.content, () => {}, async () => { await api("memories/" + m.id, {method: "DELETE"}); memoryView(); });
+    r.classList.add("col");
     return r;
   }));
 }
 
-$("send").onsubmit = async e => {
-  e.preventDefault();
+function setting(label, key, choices) {
+  const wrap = el("label", label, "col setting"), input = el(choices ? "select" : "textarea");
+  if (choices) choices.forEach(([text, value], i) => input.add(new Option(text, i, false, prefs[key] === value)));
+  else { input.value = prefs[key]; input.maxLength = 1000; input.rows = 3; input.placeholder = "Example: explain things simply, with examples"; }
+  input.oninput = () => {
+    prefs[key] = choices ? choices[input.value][1] : input.value;
+    store.set("localStorage", "kv-prefs", JSON.stringify(prefs));
+  };
+  wrap.append(input);
+  return wrap;
+}
+
+async function settingsView() {
+  const data = await (await api("models")).json();
+  $("composer").hidden = true; $("side").classList.remove("open");
+  const out = el("button", "Sign out", "col");
+  out.style.display = "block";
+  out.onclick = () => { token = null; store.set("sessionStorage", "kairova", ""); show(false); };
+  $("view").replaceChildren(el("h1", "Settings", "col"),
+    setting("Effort", "effort", [["Low: short, quick answers", "low"], ["Medium: balanced", "medium"], ["High: thinks first, much slower", "high"]]),
+    setting("Style", "temperature", [["Precise", 0.2], ["Balanced", null], ["Creative", 1]]),
+    setting("Model", "model", [["Server default", null], ...data.models.map(m => [m.name, m.name])]),
+    setting("Use my saved memories", "use_memory", [["On", true], ["Off", false]]),
+    setting("Custom instructions", "instructions"), out);
+}
+
+async function send() {
   const text = $("text").value.trim();
   if (!text || busy) return;
   busy = true; $("go").disabled = true; $("text").value = "";
-  const reply = el("div", "…", "msg");
-  $("view").append(el("div", text, "msg user"), reply);
+  $("view").querySelector(".hello")?.remove();
+  message("user", text);
+  const reply = message("assistant", "Thinking…");
   let answer = "";
   try {
     const r = await api("chat", {method: "POST", body: JSON.stringify(
-      {conversation_id: cid, messages: [{role: "user", content: text}]})});
+      {...prefs, conversation_id: cid, messages: [{role: "user", content: text}]})});
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "";
     for (;;) {
@@ -139,20 +228,27 @@ $("send").onsubmit = async e => {
         const d = JSON.parse(part.slice(6));
         if (d.conversation_id) cid = d.conversation_id;
         if (d.content) reply.textContent = answer += d.content;
-        if (d.error) reply.textContent = answer + "\n[" + d.error + "]";
+        if (d.error) answer += "\n[" + d.error + "]";
         $("view").scrollTop = $("view").scrollHeight;
       }
     }
-  } catch (error) { reply.textContent = answer + "\n[" + error.message + "]"; }
+  } catch (error) { answer += "\n[" + error.message + "]"; }
+  render(reply, answer || "No reply received.");
   busy = false; $("go").disabled = false;
   loadList().catch(() => {});
-};
+}
 
+function start() { show(true); newChat(); loadList().catch(() => {}); }
+
+$("go").onclick = send;
 $("text").onkeydown = e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("send").requestSubmit(); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
 };
 $("new").onclick = () => { if (!busy) newChat(); };
 $("mem").onclick = () => { if (!busy) memoryView(); };
+$("settings").onclick = () => { if (!busy) settingsView(); };
+$("menu").onclick = () => $("side").classList.add("open");
+$("view").onclick = () => $("side").classList.remove("open");
 
 $("login").onsubmit = async e => {
   e.preventDefault();
@@ -161,86 +257,11 @@ $("login").onsubmit = async e => {
     body: JSON.stringify({password: $("password").value})});
   if (!r.ok) { $("error").textContent = (await r.json()).detail; return; }
   token = (await r.json()).access_token;
-  sessionStorage.setItem("kairova", token);
+  store.set("sessionStorage", "kairova", token);
   $("password").value = $("error").textContent = "";
-  show(true); loadList();
+  start();
 };
 
-if (token) { show(true); loadList().catch(() => {}); } else show(false);
-</script>
-<script id="look">
-document.querySelector("aside").prepend(el("h2", "Kairova"));
-
-async function greet() {
-  const data = await (await api("memories?limit=4")).json();
-  if (cid !== null || $("view").childElementCount) return;
-  const box = el("div", "", "hello");
-  box.append(el("h1", "What are we working on?"));
-  if (data.memories.length) {
-    const ul = el("ul");
-    ul.append(...data.memories.map(m => el("li", m.content)));
-    box.append(el("p", "I remember:"), ul);
-  } else box.append(el("p", "Add something under Memory and I'll keep it in mind in every chat."));
-  $("view").append(box);
-}
-
-function format() {
-  for (const node of document.querySelectorAll("#view > div.msg:not(.user):not(.row)")) {
-    if (node.dataset.done) continue;
-    node.dataset.done = 1;
-    node.replaceChildren(...node.textContent.split("```").flatMap((part, i) => {
-      if (i % 2 === 0) return part.split(/\*\*(.+?)\*\*/g).map((t, j) =>
-        j % 2 ? el("strong", t) : document.createTextNode(t));
-      const code = part.replace(/^[\w+-]*\n/, "");
-      const pre = el("pre"), copy = el("button", "Copy");
-      copy.onclick = async () => { await navigator.clipboard.writeText(code); copy.textContent = "Copied"; };
-      pre.append(copy, el("code", code));
-      return [pre];
-    }));
-  }
-}
-
-const clearView = newChat;
-newChat = () => { clearView(); greet().catch(() => {}); };
-const open_ = openChat;
-openChat = async id => { await open_(id); format(); };
-const send_ = $("send").onsubmit;
-$("send").onsubmit = async e => {
-  e.preventDefault();
-  if (!$("text").value.trim() || busy) return;
-  document.querySelector(".hello")?.remove();
-  await send_(e);
-  format();
-};
-const login_ = $("login").onsubmit;
-$("login").onsubmit = async e => { await login_(e); if (!$("app").hidden) greet(); };
-if (token) greet().catch(() => {});
-</script>
-<script id="fresh">
-{
-  const form = $("login");
-  form.querySelector("h2")?.remove();
-  const list = el("ul");
-  list.append(...["Remembers what you save", "Runs on your own machine", "Encrypted Drive backups"].map(t => el("li", t)));
-  const demo = el("div", "", "demo");
-  demo.append(el("span", "EXAMPLE", "badge"), el("p", "Remember that I love Python."),
-    el("p", "Got it."), el("p", "Suggest a weekend project."),
-    el("p", "Since you love Python, try building a small port scanner for your own machine."));
-  form.prepend(el("span", "YOUR PRIVATE AI", "badge"), el("h1", "Meet the AI that remembers you"), list);
-  form.append(demo);
-  $("send").after(el("div", "AI can make mistakes. Check important information.", "note"));
-
-  new MutationObserver(() => {
-    const hello = document.querySelector(".hello");
-    if (!hello || hello.querySelector(".chips")) return;
-    const chips = el("div", "", "chips");
-    for (const text of ["Suggest a weekend project", "Explain something I'm learning", "Plan my study week"]) {
-      const b = el("button", text);
-      b.onclick = () => { $("text").value = text; $("text").focus(); };
-      chips.append(b);
-    }
-    hello.prepend(el("span", "KAIROVA ASSISTANT", "badge"));
-    hello.append(chips);
-  }).observe($("view"), {childList: true});
-}
+token = store.get("sessionStorage", "kairova");
+token ? start() : show(false);
 </script>
