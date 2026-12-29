@@ -16,7 +16,7 @@ class OllamaEngine:
         data = await self.health()
         return data.get("models", [])
 
-    async def chat(self, model, messages):
+    async def chat(self, model, messages, think=False, options=None):
         async with httpx.AsyncClient(timeout=None) as client:
             async with client.stream(
                 "POST",
@@ -25,7 +25,8 @@ class OllamaEngine:
                     "model": model,
                     "messages": messages,
                     "stream": True,
-                    "think": False
+                    "think": think,
+                    "options": options or {}
                 }
             ) as response:
                 response.raise_for_status()

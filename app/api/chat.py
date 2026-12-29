@@ -28,6 +28,10 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     conversation_id: int | None = None
     model: str | None = None
+    effort: Literal["low", "medium", "high"] = "medium"
+    temperature: float | None = Field(None, ge=0, le=1.5)
+    use_memory: bool = True
+    instructions: str = Field("", max_length=1000)
     messages: list[Message] = Field(min_length=1)
 
 
@@ -57,17 +61,30 @@ async def chat(request: ChatRequest):
         if fact and fact not in await memories.relevant(fact, 10**9):
             await memories.create(fact, "general", None, cid)
     recalled = memories.prompt(
-        await memories.relevant(new[-1]["content"], settings.MEMORY_MAX_CHARS))
+        await memories.relevant(new[-1]["content"], settings.MEMORY_MAX_CHARS)) if request.use_memory else ""
     context = service.trim_context(
         await service.messages(cid), settings.CONTEXT_MAX_CHARS - len(recalled))
     context = memories.inject(context, recalled)
+    style = request.instructions.strip()
+    if request.effort == "low":
+        style = f"{style}\nAnswer briefly.".strip()
+    context = memories.inject(context, style)
+    extra, options = {}, {}
+    if request.effort == "high":
+        extra["think"] = True
+    if request.effort == "low":
+        options["num_predict"] = 400
+    if request.temperature is not None:
+        options["temperature"] = request.temperature
+    if options:
+        extra["options"] = options
     model = request.model or settings.OLLAMA_DEFAULT_MODEL
 
     async def generate():
         reply = []
         try:
             yield sse({"conversation_id": cid})
-            async for line in ollama.chat(model, context):
+            async for line in ollama.chat(model, context, **extra):
                 data = json.loads(line)
                 if "error" in data:
                     raise RuntimeError(data["error"])
